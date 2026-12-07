@@ -1,15 +1,31 @@
-import { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
     AppBar,
     Toolbar,
     Typography,
     Button,
     Box,
+    Divider,
+    IconButton,
+    ListItemIcon,
+    ListItemText,
     Menu,
     MenuItem,
 } from "@mui/material";
-import { getStoredUser, normalizeRole } from "../services/authSession";
+import {
+    AccountCircleOutlined,
+    LogoutOutlined,
+} from "@mui/icons-material";
+import {
+    clearAuthSession,
+    getStoredAccessToken,
+    getStoredUser,
+    normalizeRole,
+} from "../services/authSession";
+import colors from "../theme/colors";
+import CandidateJobMenu from "./CandidateJobMenu";
+import CompanyJobMenu from "./CompanyJobMenu";
 
 // Helper to decode JWT payload without any library
 function parseJwt(token) {
@@ -24,11 +40,19 @@ function parseJwt(token) {
 
 function Header() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [anchorEl, setAnchorEl] = useState(null);
-    const [companyAnchorEl, setCompanyAnchorEl] = useState(null);
-    const [candidateAnchorEl, setCandidateAnchorEl] = useState(null);
-    useLocation();
-    const token = localStorage.getItem("access");
+
+    useEffect(() => {
+        if (location.pathname === "/" && location.hash === "#about") {
+            document.getElementById("about")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+        }
+    }, [location.hash, location.pathname]);
+   
+    const token = getStoredAccessToken();
     const tokenUser = token ? parseJwt(token) : null;
     const user = getStoredUser() || tokenUser;
     const role = normalizeRole(user?.role || tokenUser?.role);
@@ -36,26 +60,18 @@ function Header() {
     const isCandidate = role === "candidate";
 
     const isLoggedIn = Boolean(token);
-    const username = user?.firstname
+    const accountName = user?.firstname
         ? `${user.firstname} ${user.lastname}`
-        : user?.email || "Account";
+        : "My account";
 
     const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
     const handleMenuClose = () => setAnchorEl(null);
-    const handleCompanyMenuOpen = (event) =>
-        setCompanyAnchorEl(event.currentTarget);
-    const handleCompanyMenuClose = () => setCompanyAnchorEl(null);
-    const handleCandidateMenuOpen = (event) =>
-        setCandidateAnchorEl(event.currentTarget);
-    const handleCandidateMenuClose = () => setCandidateAnchorEl(null);
+    
+   
 
     const handleLogout = () => {
         handleMenuClose();
-        handleCompanyMenuClose();
-        handleCandidateMenuClose();
-        localStorage.removeItem("access");
-        localStorage.removeItem("refresh");
-        localStorage.removeItem("user");
+        clearAuthSession();
 
         navigate("/signin");
     };
@@ -65,8 +81,8 @@ function Header() {
             position="sticky"
             elevation={1}
             sx={{
-                backgroundColor: "#fff",
-                color: "#000",
+                backgroundColor: colors.white,
+                color: colors.black,
             }}
         >
             <Toolbar>
@@ -76,13 +92,13 @@ function Header() {
                     sx={{
                         flexGrow: 1,
                         fontWeight: 700,
-                        color: "#3ae296",
+                        color: colors.accent,
                     }}
                 >
                     SkillScouter
                 </Typography>
 
-                <Box>
+                <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0, sm: 0.5 } }}>
 
                     <Button component={Link} to="/" color="inherit">
                         Home
@@ -105,117 +121,80 @@ function Header() {
                     </Button>
 
                     {isLoggedIn && isCompany && (
-                        <>
-                            <Button
-                                onClick={handleCompanyMenuOpen}
-                                color="inherit"
-                            >
-                                Jobs
-                            </Button>
-                            <Menu
-                                anchorEl={companyAnchorEl}
-                                open={Boolean(companyAnchorEl)}
-                                onClose={handleCompanyMenuClose}
-                            >
-                                <MenuItem
-                                    component={Link}
-                                    to="/dashboard"
-                                    onClick={handleCompanyMenuClose}
-                                >
-                                    Dashboard
-                                </MenuItem>
-                                <MenuItem
-                                    component={Link}
-                                    to="/dashboard/post-job"
-                                    onClick={handleCompanyMenuClose}
-                                >
-                                    Post a Job
-                                </MenuItem>
-                                <MenuItem
-                                    component={Link}
-                                    to="/dashboard/manage-jobs"
-                                    onClick={handleCompanyMenuClose}
-                                >
-                                    Manage Jobs
-                                </MenuItem>
-                                <MenuItem
-                                    component={Link}
-                                    to="/dashboard/applications"
-                                    onClick={handleCompanyMenuClose}
-                                >
-                                    Applicants
-                                </MenuItem>
-                                {/* <MenuItem
-                                    component={Link}
-                                    to="/profile"
-                                    onClick={handleCompanyMenuClose}
-                                >
-                                    Company Profile
-                                </MenuItem> */}
-                            </Menu>
-                        </>
+                        <CompanyJobMenu/>
                     )}
 
                     {isLoggedIn && isCandidate && (
-                        <>
-                            <Button
-                                onClick={handleCandidateMenuOpen}
-                                color="inherit"
-                            >
-                                Candidate
-                            </Button>
-                            <Menu
-                                anchorEl={candidateAnchorEl}
-                                open={Boolean(candidateAnchorEl)}
-                                onClose={handleCandidateMenuClose}
-                            >
-                                <MenuItem
-                                    component={Link}
-                                    to="/candidate/jobs"
-                                    onClick={handleCandidateMenuClose}
-                                >
-                                    Browse Jobs
-                                </MenuItem>
-                                <MenuItem
-                                    component={Link}
-                                    to="/candidate/applied-jobs"
-                                    onClick={handleCandidateMenuClose}
-                                >
-                                    Applied Jobs
-                                </MenuItem>
-                                <MenuItem
-                                    component={Link}
-                                    to="/profile"
-                                    onClick={handleCandidateMenuClose}
-                                >
-                                    Candidate Profile
-                                </MenuItem>
-                            </Menu>
-                        </>
+                        <CandidateJobMenu/>
                     )}
 
                     {isLoggedIn ? (
                         <>
-                            <Button onClick={handleMenuOpen} sx={{ fontWeight: 'bold', textTransform: 'capitalize', color: "primary.main", }}>
-                                {username}
-                            </Button>
+                            <IconButton
+                                onClick={handleMenuOpen}
+                                aria-label="Open account menu"
+                                aria-haspopup="true"
+                                aria-expanded={anchorEl ? "true" : undefined}
+                                title={accountName}
+                                color="primary"
+                                size="large"
+                            >
+                                <AccountCircleOutlined />
+                            </IconButton>
                             <Menu
                                 anchorEl={anchorEl}
                                 open={Boolean(anchorEl)}
                                 onClose={handleMenuClose}
+                                anchorOrigin={{
+                                    vertical: "bottom",
+                                    horizontal: "right",
+                                }}
+                                transformOrigin={{
+                                    vertical: "top",
+                                    horizontal: "right",
+                                }}
                                 PaperProps={{
                                     sx: {
-                                        mt: 1.5,
-                                        width: "auto", // Increase menu width
+                                        mt: 1,
+                                        minWidth: 220,
+                                        border: `1px solid ${colors.border}`,
+                                        borderRadius: 2,
+                                        boxShadow: "0 8px 24px rgba(17, 24, 39, 0.14)",
+                                        overflow: "hidden",
                                     },
                                 }}
-
                             >
-                                <MenuItem component={Link} to="/profile" onClick={handleMenuClose} >
-                                    Profile
+                                <Box sx={{ px: 2, py: 1.5, maxWidth: 280 }}>
+                                    <Typography variant="subtitle2" fontWeight={700} noWrap>
+                                        {accountName}
+                                    </Typography>
+                                    {user?.email && (
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            noWrap
+                                        >
+                                            {user.email}
+                                        </Typography>
+                                    )}
+                                </Box>
+                                <Divider />
+                                <MenuItem
+                                    component={Link}
+                                    to="/profile"
+                                    onClick={handleMenuClose}
+                                    sx={{ py: 1.25 }}
+                                >
+                                    <ListItemIcon>
+                                        <AccountCircleOutlined fontSize="small" />
+                                    </ListItemIcon>
+                                    <ListItemText>Profile</ListItemText>
                                 </MenuItem>
-                                <MenuItem onClick={handleLogout}>
-                                    Logout
+                                <MenuItem onClick={handleLogout} sx={{ py: 1.25 }}>
+                                    <ListItemIcon>
+                                        <LogoutOutlined fontSize="small" />
+                                    </ListItemIcon>
+                                    <ListItemText>Logout</ListItemText>
                                 </MenuItem>
                             </Menu>
                         </>

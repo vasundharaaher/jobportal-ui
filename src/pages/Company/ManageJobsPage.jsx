@@ -20,6 +20,8 @@ import { Work as WorkIcon, ArrowBack as ArrowBackIcon } from "@mui/icons-materia
 import companyService from "../../services/companyService";
 import Layout from "../../components/Layout";
 import { useNavigate } from "react-router-dom";
+import { getMediaUrl } from "../../services/authSession";
+import colors from "../../theme/colors";
 
 const ManageJobsPage = () => {
   const navigate = useNavigate();
@@ -42,7 +44,7 @@ const ManageJobsPage = () => {
 
   return (
     <Layout>
-      <Box sx={{ bgcolor: "#0F172A", color: "#fff", py: 4, textAlign: "center", mb: 5 }}>
+      <Box sx={{ bgcolor: colors.darkBackground, color: colors.white, py: 4, textAlign: "center", mb: 5 }}>
         <Container>
           <Typography variant="h4" fontWeight="bold">Manage Your Posted Jobs</Typography>
         </Container>
@@ -68,7 +70,7 @@ const ManageJobsPage = () => {
             <TableContainer>
               <Table>
                 <TableHead>
-                  <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                  <TableRow sx={{ bgcolor: colors.tableHeader }}>
                     <TableCell sx={{ fontWeight: "bold" }}>Logo</TableCell>
                     <TableCell sx={{ fontWeight: "bold" }}>Job Title</TableCell>
                     <TableCell sx={{ fontWeight: "bold" }}>Category</TableCell>
@@ -83,14 +85,14 @@ const ManageJobsPage = () => {
                     <TableRow key={job.id} hover>
                       <TableCell>
                         <Avatar
-                          src={job.logo ? `http://127.0.0.1:8000${job.logo}` : ""}
+                          src={getMediaUrl(job.logo)}
                           variant="rounded"
                           sx={{ width: 45, height: 45 }}
                         >
                           <WorkIcon />
                         </Avatar>
                       </TableCell>
-                      <TableCell sx={{ fontWeight: "bold", color: "#111" }}>{job.jobname}</TableCell>
+                      <TableCell sx={{ fontWeight: "bold", color: colors.darkText }}>{job.jobname}</TableCell>
                       <TableCell>{job.jobcategory}</TableCell>
                       <TableCell>
                         <Chip

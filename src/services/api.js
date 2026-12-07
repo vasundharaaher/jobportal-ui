@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL, AUTH_ENDPOINTS } from "./apiConfig";
+import { clearAuthSession } from "./authSession";
 
 const api = axios.create({
     baseURL: API_BASE_URL,
@@ -36,14 +37,8 @@ api.interceptors.response.use(
             return Promise.reject(error);
         }
 
-        const clearSession = () => {
-            localStorage.removeItem("access");
-            localStorage.removeItem("refresh");
-            localStorage.removeItem("user");
-        };
-
         const redirectToSignIn = () => {
-            clearSession();
+            clearAuthSession();
             window.location.href = "/signin";
         };
 

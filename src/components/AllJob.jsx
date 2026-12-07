@@ -1,61 +1,75 @@
 import { useEffect, useState } from "react";
 import {
-  Box,
+  Alert,
   Button,
-  Card,
-  CardContent,
   Container,
-  Grid,
-  Stack,
   Typography,
 } from "@mui/material";
 import {
-  AccessTime,
-  AttachMoney,
-  Business,
-  FavoriteBorder,
-  LocationOn,
+  Bookmark,
+  BookmarkAdd,
 } from "@mui/icons-material";
 import { Link } from "react-router-dom";
 import jobService from "../services/jobService";
 import candidateService from "../services/candidateService";
+import colors from "../theme/colors";
+import JobCard from "./JobCard";
+import useCandidateSavedJobs from "../hooks/useCandidateSavedJobs";
 
 function AllJob({ audience = "public" }) {
-    const [jobs, setJobs] = useState([]);
+  const [jobs, setJobs] = useState([]);
+  const [error, setError] = useState("");
+  const {
+    savedJobs,
+    savingJobIds,
+    error: savedJobsError,
+    toggleSavedJob,
+  } = useCandidateSavedJobs(audience === "candidate");
 
-    useEffect(() => {
-        let isMounted = true;
+  useEffect(() => {
+    let isMounted = true;
 
-        const fetchJobs = async () => {
-            try {
-                const jobs =
-                    audience === "candidate"
-                        ? await candidateService.getJobs()
-                        : await jobService.getJobs();
-                if (isMounted) {
-                    setJobs(jobs);
-                }
-            } catch (error) {
-                console.error("Error fetching jobs:", error);
-            }
-        };
+    const fetchJobs = async () => {
+      try {
+        setError("");
+        if (audience === "candidate") {
+          const jobList = await candidateService.getJobs();
+          if (isMounted) {
+            setJobs(jobList);
+          }
+        } else {
+          const jobList = await jobService.getJobs();
+          if (isMounted) {
+            setJobs(jobList);
+          }
+        }
+      } catch (requestError) {
+        console.error("Error fetching jobs:", requestError);
+        if (isMounted) {
+          setError(
+            requestError.response?.data?.message ||
+              requestError.response?.data?.detail ||
+              requestError.message ||
+              "Unable to load jobs."
+          );
+        }
+      }
+    };
 
-        fetchJobs();
+    fetchJobs();
 
-        return () => {
-            isMounted = false;
-        };
-    }, [audience]);
-
- 
+    return () => {
+      isMounted = false;
+    };
+  }, [audience]);
 
   return (
     <>
       {/* Hero Section */}
       {/* <Box
         sx={{
-          bgcolor: "#0F172A",
-          color: "#fff",
+          bgcolor: colors.darkBackground,
+          color: colors.white,
           py: 8,
           textAlign: "center",
         }}
@@ -73,129 +87,65 @@ function AllJob({ audience = "public" }) {
 
       {/* Jobs */}
     <Container maxWidth="lg" sx={{ py: 6 }}>
-      
+      {(error || savedJobsError) && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {error || savedJobsError}
+        </Alert>
+      )}
       {jobs.length === 0 ? (
         <Typography
           variant="h5"
           fontWeight="bold"
           align="center"
-          color="#122041"
+          color={colors.darkSurface}
           mt={5}
         >
           No jobs found
         </Typography>
       ) : (
         jobs.map((job) => (
-          <Card
+          <JobCard
             key={job.id}
-            sx={{
-              mb: 3,
-              borderRadius: 3,
-              transition: ".3s",
-              "&:hover": {
-                boxShadow: 8,
-                transform: "translateY(-4px)",
-              },
-            }}
-          >
-          <CardContent>
-              <Grid container spacing={3} alignItems="center">
-                {/* Left */}
-                <Grid size={{ xs: 12, md: 8 }}>
-                  <Stack direction="row" spacing={3}>
-                    <Box
-                      component="img"
-                      src={job.logo}
-                      alt={job.companyname}
-                      sx={{
-                        width: 80,
-                        height: 80,
-                        borderRadius: 2,
-                        objectFit: "cover",
-                        border: "1px solid #ddd",
-                      }}
-                    />
-
-                    <Box>
-                      <Typography variant="h6" fontWeight="bold">
-                        {job.jobname}
-                      </Typography>
-
-                      <Stack
-                        direction="row"
-                        spacing={2}
-                        flexWrap="wrap"
-                        mt={2}
-                      >
-                        <Stack direction="row" spacing={0.5}>
-                          <LocationOn color="primary" fontSize="small" />
-                          <Typography>{job.location}</Typography>
-                        </Stack>
-
-                        <Stack direction="row" spacing={0.5}>
-                          <AccessTime color="primary" fontSize="small" />
-                          <Typography>{job.job_type}</Typography>
-                        </Stack>
-
-                        <Stack direction="row" spacing={0.5}>
-                          <Business color="primary" fontSize="small" />
-                          <Typography>{job.companyname}</Typography>
-                        </Stack>
-
-                        <Stack direction="row" spacing={0.5}>
-                          <AttachMoney color="primary" fontSize="small" />
-                          <Typography>{job.salarypackage}</Typography>
-                        </Stack>
-                      </Stack>
-                    </Box>
-                  </Stack>
-                </Grid>
-
-                {/* Right */}
-                <Grid
-                  size={{ xs: 12, md: 4 }}
+            job={job}
+            deadline={job.deadline || "01 Jan 2045"}
+            actions={
+              <>
+                {audience === "candidate" && (
+                  <Button
+                    variant={savedJobs[String(job.id)] ? "contained" : "outlined"}
+                    color="primary"
+                    aria-label={
+                      savedJobs[String(job.id)]
+                        ? `Remove ${job.jobname} from saved jobs`
+                        : `Save ${job.jobname}`
+                    }
+                    title={
+                      savedJobs[String(job.id)]
+                        ? "Remove from saved jobs"
+                        : "Save job"
+                    }
+                    onClick={() => toggleSavedJob(job.id)}
+                    disabled={Boolean(savingJobIds[String(job.id)])}
+                  >
+                    {savedJobs[String(job.id)] ? <Bookmark /> : <BookmarkAdd />}
+                  </Button>
+                )}
+                <Button
+                  component={Link}
+                  to={`/apply/${job.id}`}
+                  variant="contained"
                   sx={{
-                    textAlign: {
-                      xs: "left",
-                      md: "right",
+                    bgcolor: colors.primary,
+                    "&:hover": {
+                      bgcolor: colors.primaryHover,
                     },
                   }}
                 >
-                  <Stack
-                    direction="row"
-                    spacing={2}
-                    justifyContent={{
-                      xs: "flex-start",
-                      md: "flex-end",
-                    }}
-                    mb={2}
-                  >
-                    <Button variant="outlined">
-                      <FavoriteBorder />
-                    </Button>
-
-                    <Button
-                      component={Link}
-                      to={`/apply/${job.id}`}
-                      variant="contained"
-                      sx={{
-                        bgcolor: "#2aba79",
-                        "&:hover": {
-                          bgcolor: "#239a64",
-                        },
-                      }}
-                    >
-                      Apply Now
-                    </Button>
-                  </Stack>
-
-                  <Typography color="text.secondary">
-                    Deadline: 01 Jan 2045
-                  </Typography>
-                </Grid>
-              </Grid>
-            </CardContent>
-          </Card>
+                  Apply Now
+                </Button>
+              </>
+            }
+          />
         ))
       )}
     </Container>

@@ -10,11 +10,12 @@ import about1 from "../assets/images/aboutus/about-1.jpg";
 import about2 from "../assets/images/aboutus/about-2.jpg";
 import about3 from "../assets/images/aboutus/about-3.jpg";
 import about4 from "../assets/images/aboutus/about-4.jpg";
+import colors from "../theme/colors";
 
 function AboutUs() {
   return (
 
-    <Container sx={{ py: 8 }} id="about">
+    <Container sx={{ py: 8, scrollMarginTop: "88px" }} id="about">
       <Grid container spacing={6} sx={{ alignItems: "center" }}>
 
         {/* Left Side Images */}
@@ -105,7 +106,7 @@ function AboutUs() {
             >
               <CheckCircleIcon
                 sx={{
-                  color: "#2aba79",
+                  color: colors.primary,
                   mr: 2,
                 }}
               />

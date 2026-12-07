@@ -20,6 +20,7 @@ import { CloudUpload as CloudUploadIcon, ArrowBack as ArrowBackIcon } from "@mui
 import companyService from "../../services/companyService";
 import Layout from "../../components/Layout";
 import { useNavigate } from "react-router-dom";
+import colors from "../../theme/colors";
 
 const PostJobPage = () => {
   const navigate = useNavigate();
@@ -125,7 +126,7 @@ const PostJobPage = () => {
 
   return (
     <Layout>
-      <Box sx={{ bgcolor: "#0F172A", color: "#fff", py: 4, textAlign: "center", mb: 5 }}>
+      <Box sx={{ bgcolor: colors.darkBackground, color: colors.white, py: 4, textAlign: "center", mb: 5 }}>
         <Container>
           <Typography variant="h4" fontWeight="bold">Post a New Job</Typography>
         </Container>
@@ -355,7 +356,7 @@ const PostJobPage = () => {
                       <Avatar
                         src={logoPreview}
                         variant="rounded"
-                        sx={{ width: 60, height: 60, border: "1px solid #ddd" }}
+                        sx={{ width: 60, height: 60, border: `1px solid ${colors.border}` }}
                       />
                     )}
                   </Box>
@@ -368,13 +369,13 @@ const PostJobPage = () => {
                     size="large"
                     disabled={postLoading}
                     sx={{
-                      bgcolor: "#2aba79",
+                      bgcolor: colors.primary,
                       px: 5,
                       py: 1.5,
                       fontWeight: "bold",
                       textTransform: "none",
                       "&:hover": {
-                        bgcolor: "#239a64",
+                        bgcolor: colors.primaryHover,
                       },
                     }}
                   >

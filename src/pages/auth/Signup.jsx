@@ -17,6 +17,7 @@ import {
   Alert,
 } from "@mui/material";
 import { Link } from "react-router-dom";
+import colors from "../../theme/colors";
 
 function Signup() {
   const navigate = useNavigate();
@@ -84,12 +85,16 @@ function Signup() {
     return Object.keys(newErrors).length === 0;
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false); 
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
 
     if (!validate()) return;
+    
+    setIsSubmitting(true);
 
     try {
       const response = await authService.register(formData);
@@ -103,10 +108,15 @@ function Signup() {
       }
     } catch (error) {
       setError(error.response?.data?.message || "Registration failed.");
+      setIsSubmitting(false);
+    }finally{
+      setIsSubmitting(false);
     }
   };
 
+
   return (
+
     <Container maxWidth="sm">
       <Box
         sx={{
@@ -125,7 +135,7 @@ function Signup() {
               mb={3}
               sx={{
                 fontWeight: 700,
-                color: "#3ae296ff",
+                color: colors.accent,
                 letterSpacing: 1,
                 mb: 3,
               }}
@@ -238,7 +248,8 @@ function Signup() {
                 variant="contained"
                 size="large"
                 type="submit"
-                sx={{ mt: 3, py: 1.5, backgroundColor: "#2aba79ff", color: "#ffffff" }}
+                sx={{ mt: 3, py: 1.5, backgroundColor: colors.primary, color: colors.white }}
+                disabled={isSubmitting}
               >
                 Register
               </Button>
@@ -254,7 +265,7 @@ function Signup() {
                 to="/signin"
                 style={{
                   textDecoration: "none",
-                  color: "#1976d2",
+                  color: colors.link,
                   fontWeight: 600,
                 }}
               >

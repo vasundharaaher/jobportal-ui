@@ -3,8 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   CircularProgress,
   Container,
   Typography,
@@ -12,6 +10,7 @@ import {
 import { Link } from "react-router-dom";
 import Layout from "../../components/Layout";
 import candidateService from "../../services/candidateService";
+import JobCard from "../../components/JobCard";
 
 function AppliedJobsPage() {
   const [applications, setApplications] = useState([]);
@@ -66,27 +65,23 @@ function AppliedJobsPage() {
           <Alert severity="info">You have not applied to any jobs yet.</Alert>
         ) : (
           applications.map((application, index) => {
-            const job =
+            const relatedJob =
               application.job && typeof application.job === "object"
                 ? application.job
-                : application;
+                : {};
+            const job = {
+              ...relatedJob,
+              id: relatedJob.id || application.job,
+              jobname: relatedJob.jobname || application.job_name,
+              companyname: relatedJob.companyname || application.company_name,
+            };
 
             return (
-              <Card key={application.id ?? index} sx={{ mb: 2 }}>
-                <CardContent>
-                  <Typography variant="h6" fontWeight="bold">
-                    {job.jobname || application.job_name || "Job"}
-                  </Typography>
-                  <Typography color="text.secondary">
-                    {job.companyname || application.company_name || ""}
-                  </Typography>
-                  {application.status && (
-                    <Typography sx={{ mt: 1 }}>
-                      Status: {application.status}
-                    </Typography>
-                  )}
-                </CardContent>
-              </Card>
+              <JobCard
+                key={application.id ?? index}
+                job={job}
+                status={application.status}
+              />
             );
           })
         )}

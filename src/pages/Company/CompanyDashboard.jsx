@@ -22,6 +22,8 @@ import {
 import companyService from "../../services/companyService";
 import Layout from "../../components/Layout";
 import { useNavigate } from "react-router-dom";
+import { getMediaUrl } from "../../services/authSession";
+import colors from "../../theme/colors";
 
 const CompanyDashboard = () => {
   const navigate = useNavigate();
@@ -68,15 +70,15 @@ const CompanyDashboard = () => {
     {
       label: "Jobs Posted",
       value: stats.jobs_count,
-      color: "#3ae296",
-      bgColor: "rgba(58, 226, 150, 0.15)",
+      color: colors.accent,
+      bgColor: colors.successTint,
       icon: <WorkIcon fontSize="large" />,
     },
     {
       label: "Applications Received",
       value: stats.applications_count,
-      color: "#38bdf8",
-      bgColor: "rgba(56, 189, 248, 0.15)",
+      color: colors.info,
+      bgColor: colors.infoTint,
       icon: <PeopleIcon fontSize="large" />,
     },
   ];
@@ -86,8 +88,8 @@ const CompanyDashboard = () => {
       {/* Header Banner */}
       <Box
         sx={{
-          bgcolor: "#0F172A",
-          color: "#fff",
+          bgcolor: colors.darkBackground,
+          color: colors.white,
           py: 4,
           textAlign: "center",
           mb: 3,
@@ -97,7 +99,7 @@ const CompanyDashboard = () => {
           <Typography variant="h3" fontWeight="bold">
             Company Dashboard
           </Typography>
-          <Typography sx={{ mt: 1, color: "#94A3B8" }}>
+          <Typography sx={{ mt: 1, color: colors.mutedText }}>
             Overview of your jobs and applicants
           </Typography>
         </Container>
@@ -133,8 +135,8 @@ const CompanyDashboard = () => {
                   borderRadius: 4,
                   boxShadow: 6,
                   background:
-                    "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
-                  color: "#fff",
+                    colors.darkSurfaceGradient,
+                  color: colors.white,
                   overflow: "hidden",
                 }}
               >
@@ -150,7 +152,7 @@ const CompanyDashboard = () => {
                       <Typography
                         variant="subtitle2"
                         sx={{
-                          color: "#94a3b8",
+                          color: colors.mutedText,
                           fontWeight: 600,
                           textTransform: "uppercase",
                           letterSpacing: 1
@@ -213,11 +215,11 @@ const CompanyDashboard = () => {
               onClick={() => navigate("/dashboard/post-job")}
               sx={{
                 flex: 1,
-                bgcolor: "#2aba79",
+                bgcolor: colors.primary,
                 py: 2,
                 fontWeight: "bold",
                 textTransform: "none",
-                "&:hover": { bgcolor: "#239a64" },
+                "&:hover": { bgcolor: colors.primaryHover },
               }}
             >
               Post Job
@@ -283,7 +285,7 @@ const CompanyDashboard = () => {
                     >
                       <Box display="flex" alignItems="center" gap={2}>
                         <Avatar
-                          src={job.logo ? `http://127.0.0.1:8000${job.logo}` : ""}
+                          src={getMediaUrl(job.logo)}
                           variant="rounded"
                           sx={{ width: 40, height: 40 }}
                         />

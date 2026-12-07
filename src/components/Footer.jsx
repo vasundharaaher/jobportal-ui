@@ -1,4 +1,5 @@
 import { Box, Container, Typography } from "@mui/material";
+import colors from "../theme/colors";
 
 function Footer() {
     return (
@@ -6,8 +7,8 @@ function Footer() {
             sx={{
                 mt: 8,
                 py: 4,
-                background: "#122041",
-                color: "#fff",
+                background: colors.darkSurface,
+                color: colors.white,
             }}
         >
             <Container>

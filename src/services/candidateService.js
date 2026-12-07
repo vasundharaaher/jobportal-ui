@@ -24,6 +24,10 @@ const unwrapResponse = ({ data }) => {
     return data.data;
   }
 
+  if (data?.success === true && Object.hasOwn(data, "profile")) {
+    return data.profile;
+  }
+
   return data;
 };
 
@@ -43,13 +47,27 @@ const unwrapList = (response) => {
 const candidateService = {
   getProfile: async (candidateId) =>
     unwrapResponse(await api.get(candidateProfilePath(candidateId))),
+  
   updateProfile: (data, candidateId) =>
-    api.post(candidateProfileUpdatePath(candidateId), data),
+    api.patch(candidateProfileUpdatePath(candidateId), data),
+  
   getJobs: async () => unwrapList(await api.get("/candidate/jobs/")),
+  
   getAppliedJobs: async (candidateId) =>
     unwrapList(await api.get(appliedJobsPath(candidateId))),
-  applyToJob: async (jobId) =>
-    unwrapResponse(await api.post(`/jobs/${encodeURIComponent(jobId)}/apply/`)),
+  getSavedJobs: async () => unwrapList(await api.get("/candidate/savedjob/")),
+  addSavedJob: async (jobId) =>
+    unwrapResponse(
+      await api.post(`/savedjob/${encodeURIComponent(jobId)}/add/`)
+    ),
+  removeSavedJob: async (savedJobId) =>
+    unwrapResponse(
+      await api.delete(`/savedjob/${encodeURIComponent(savedJobId)}/remove/`)
+    ),
+  applyToJob: async (jobId, payload) =>
+    unwrapResponse(
+      await api.patch(`/jobs/${encodeURIComponent(jobId)}/apply/`, payload)
+    ),
 };
 
 export default candidateService;

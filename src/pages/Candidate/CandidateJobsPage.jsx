@@ -1,14 +1,15 @@
 import { Box, Container, Typography } from "@mui/material";
 import Layout from "../../components/Layout";
 import AllJob from "../../components/AllJob";
+import colors from "../../theme/colors";
 
 function CandidateJobsPage() {
   return (
     <Layout>
       <Box
         sx={{
-          bgcolor: "#0F172A",
-          color: "#fff",
+          bgcolor: colors.darkBackground,
+          color: colors.white,
           py: 8,
           textAlign: "center",
         }}

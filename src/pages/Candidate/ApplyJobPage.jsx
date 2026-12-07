@@ -6,6 +6,7 @@ import {
   Button,
   Container,
   Paper,
+  TextField,
   Typography,
 } from "@mui/material";
 import Layout from "../../components/Layout";
@@ -14,20 +15,23 @@ import candidateService from "../../services/candidateService";
 function ApplyJobPage() {
   const { jobId } = useParams();
   const navigate = useNavigate();
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
 
-  const handleApply = async () => {
+  const handleApply = async (event) => {
+    event.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      await candidateService.applyToJob(jobId);
+      await candidateService.applyToJob(jobId, { message });
       setSubmitted(true);
     } catch (requestError) {
       setError(
         requestError.response?.data?.message ||
+          JSON.stringify(requestError.response?.data) ||
           requestError.message ||
           "Unable to submit your application."
       );
@@ -58,23 +62,36 @@ function ApplyJobPage() {
               </Button>
             </>
           ) : (
-            <>
-              <Typography color="text.secondary" mb={3}>
-                Confirm that you want to apply for this job.
+            <Box component="form" onSubmit={handleApply}>
+              <Typography color="text.secondary" mb={2}>
+                Your application will include the details saved in your
+                candidate profile.
               </Typography>
-              <Box display="flex" gap={2}>
+              <TextField
+                name="message"
+                label="Message to the company"
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                required
+                fullWidth
+                multiline
+                minRows={5}
+                inputProps={{ maxLength: 2000 }}
+                margin="normal"
+              />
+              <Box display="flex" gap={2} mt={2}>
+                <Button type="submit" variant="contained" disabled={loading}>
+                  {loading ? "Submitting..." : "Submit Application"}
+                </Button>
                 <Button
-                  variant="contained"
-                  onClick={handleApply}
+                  type="button"
+                  onClick={() => navigate("/candidate/jobs")}
                   disabled={loading}
                 >
-                  {loading ? "Submitting..." : "Confirm Application"}
-                </Button>
-                <Button onClick={() => navigate("/candidate/jobs")}>
                   Cancel
                 </Button>
               </Box>
-            </>
+            </Box>
           )}
         </Paper>
       </Container>
