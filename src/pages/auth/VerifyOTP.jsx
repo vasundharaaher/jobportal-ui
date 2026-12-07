@@ -13,6 +13,7 @@ import {
     Typography,
 } from "@mui/material";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import colors from "../../theme/colors";
 // import TextField from '@mui/material/TextField'
 
 function VerifyOTP() {
@@ -61,11 +62,13 @@ function VerifyOTP() {
 
         setError("");
     };
-
+const [isSubmitting, setIsSubmitting] = useState(false);
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!validate()) return;
+
+        setIsSubmitting(true);
 
         try {
             await authService.verifyOtp({
@@ -77,6 +80,9 @@ function VerifyOTP() {
 
         } catch (error) {
             setError(error.response?.data?.message || "Invalid OTP.");
+            setIsSubmitting(false);
+        }finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -103,7 +109,7 @@ function VerifyOTP() {
                                 mb={3}
                                 sx={{
                                     fontWeight: 700,
-                                    color: "#3ae296ff",
+                                    color: colors.accent,
                                     letterSpacing: 1,
                                     mb: 3,
                                 }}
@@ -116,12 +122,12 @@ function VerifyOTP() {
                             </Typography>
 
                             <Typography color="text.secondary" >
-                                We sent an OTP to
+                                We sent an OTP to Check your email spam folder if you don't see it in your inbox.   
                             </Typography>
 
                             <Typography sx={{
                                 fontWeight: 700,
-                                color: "#3ae296ff",
+                                color: colors.accent,
                                 letterSpacing: 1,
                                 mb: 3,
                             }}>
@@ -157,7 +163,8 @@ function VerifyOTP() {
                                 variant="contained"
                                 size="large"
                                 type="submit"
-                                sx={{ mt: 3, py: 1.5, backgroundColor: "#2aba79ff", color: "#ffffff" }}
+                                sx={{ mt: 3, py: 1.5, backgroundColor: colors.primary, color: colors.white }}
+                                disabled={isSubmitting}
                             >
                                 Verify OTP
                             </Button>
@@ -169,7 +176,8 @@ function VerifyOTP() {
                         </Typography>
 
                         <Box sx={{ textAlign: "center" }}>
-                            <Button variant="text">
+                            <Button variant="text" disabled={isSubmitting}>
+
                                 Resend OTP
                             </Button>
                         </Box>

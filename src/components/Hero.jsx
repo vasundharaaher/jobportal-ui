@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import hero1 from "../assets/images/carousel-1.jpg";
 import hero2 from "../assets/images/carousel-2.jpg";
+import colors from "../theme/colors";
 
 const slides = [
   {
@@ -35,7 +36,7 @@ function Hero() {
     
       sx={{
         height: "85vh",
-        backgroundImage: `linear-gradient(rgba(43,57,64,0.55), rgba(43,57,64,0.55)), url(${slides[currentSlide].image})`,
+        backgroundImage: `linear-gradient(${colors.heroOverlay}, ${colors.heroOverlay}), url(${slides[currentSlide].image})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         display: "flex",
@@ -48,7 +49,7 @@ function Hero() {
           <Typography
             variant="h2"
             sx={{
-              color: "#fff",
+              color: colors.white,
               fontWeight: 700,
               mb: 3,
             }}
@@ -59,7 +60,7 @@ function Hero() {
           <Typography
             variant="h6"
             sx={{
-              color: "#f5f5f5",
+              color: colors.lightText,
               mb: 4,
               lineHeight: 1.8,
             }}
@@ -71,11 +72,11 @@ function Hero() {
             variant="contained"
             size="large"
             sx={{
-              bgcolor: "#2aba79",
+              bgcolor: colors.primary,
               px: 5,
               py: 1.5,
               "&:hover": {
-                bgcolor: "#229966",
+                bgcolor: colors.heroButtonHover,
               },
             }}
           >

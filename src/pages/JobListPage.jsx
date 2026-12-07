@@ -6,6 +6,7 @@ import {
 
 import AllJob from "../components/AllJob";
 import Layout from "../components/Layout";
+import colors from "../theme/colors";
 
 function JobListPage() {
   return (
@@ -13,8 +14,8 @@ function JobListPage() {
     
       <Box
         sx={{
-          bgcolor: "#0F172A",
-          color: "#fff",
+          bgcolor: colors.darkBackground,
+          color: colors.white,
           py: 8,
           textAlign: "center",
         }}

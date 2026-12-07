@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import companyService from "../../services/companyService";
+import { getMediaUrl } from "../../services/authSession";
 import Layout from "../../components/Layout";
 
 const CompanyProfile = () => {
@@ -57,7 +58,7 @@ const CompanyProfile = () => {
           logo_pic: null,
         });
         if (data.logo_pic) {
-          setPreview(`http://127.0.0.1:8000${data.logo_pic}`);
+          setPreview(getMediaUrl(data.logo_pic));
         }
       } catch (error) {
         console.error("Failed to load profile", error);

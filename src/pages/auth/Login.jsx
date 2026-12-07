@@ -15,7 +15,9 @@ import {
 } from "@mui/material";
 import { Link } from "react-router-dom";
 import authService from "../../services/authService";
+import { saveAuthSession } from "../../services/authSession";
 import { useNavigate } from "react-router-dom";
+import colors from "../../theme/colors";
 
 function Login() {
     const [error, setError] = useState("");
@@ -33,12 +35,12 @@ function Login() {
             [e.target.name]: e.target.value,
         });
     };
-
+const [isSubmitting, setIsSubmitting] = useState(false);
    const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
-
+setIsSubmitting(true);
     try {
         const response = await authService.login(formData);
 
@@ -57,8 +59,6 @@ function Login() {
                 );
             }
 
-            localStorage.setItem("access", access);
-            localStorage.setItem("refresh", refresh);
             const user =
                 response.data.user && typeof response.data.user === "object"
                     ? response.data.user
@@ -66,13 +66,14 @@ function Login() {
                         id: response.data.user_id,
                         email: response.data.email,
                     };
-            localStorage.setItem(
-                "user",
-                JSON.stringify({
+            saveAuthSession({
+                access,
+                refresh,
+                user: {
                     ...user,
                     role: user.role || response.data.role || formData.role,
-                })
-            );
+                },
+            });
 
             // Redirect to Home page
             navigate("/");
@@ -86,7 +87,10 @@ function Login() {
                 error.message ||
                 "Invalid email or password."
         );
-    }
+        setIsSubmitting(false);
+    } finally {
+        setIsSubmitting(false);
+    };
 };
 
     return (
@@ -106,7 +110,7 @@ function Login() {
                             align="center"
                             sx={{
                                 fontWeight: "bold",
-                                color: "#3ae2b3",
+                                color: colors.accentStrong,
                                 mb: 1,
                             }}
                         >
@@ -172,7 +176,8 @@ function Login() {
                                 variant="contained"
                                 size="large"
                                 type="submit"
-                                sx={{ mt: 3, py: 1.5, backgroundColor: "#2aba79ff", color: "#ffffff" }}
+                                sx={{ mt: 3, py: 1.5, backgroundColor: colors.primary, color: colors.white }}
+                                disabled={isSubmitting}
                             >
                                 Login
                             </Button>
@@ -184,7 +189,7 @@ function Login() {
                                 to="/signup"
                                 style={{
                                     textDecoration: "none",
-                                    color: "#1976d2",
+                                    color: colors.link,
                                     fontWeight: 600,
                                 }}
                             >

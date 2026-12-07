@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import api from "../services/api";
+import colors from "../theme/colors";
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -134,9 +135,9 @@ export default function ContactForm() {
               disabled={loading}
               sx={{
                 py: 1.5,
-                backgroundColor: "#2aba79",
+                backgroundColor: colors.primary,
                 "&:hover": {
-                  backgroundColor: "#229966",
+                  backgroundColor: colors.heroButtonHover,
                 },
               }}
             >

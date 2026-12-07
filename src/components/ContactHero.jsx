@@ -1,11 +1,12 @@
 import { Box, Container, Typography } from "@mui/material";
+import colors from "../theme/colors";
 
 function ContactHero() {
   return (
     <Box
       sx={{
-        bgcolor: "#122041",
-        color: "#fff",
+        bgcolor: colors.darkSurface,
+        color: colors.white,
         py: 10,
         textAlign: "center",
       }}

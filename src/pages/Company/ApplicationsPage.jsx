@@ -20,6 +20,8 @@ import { Launch as LaunchIcon, ArrowBack as ArrowBackIcon } from "@mui/icons-mat
 import companyService from "../../services/companyService";
 import Layout from "../../components/Layout";
 import { useNavigate } from "react-router-dom";
+import { getMediaUrl } from "../../services/authSession";
+import colors from "../../theme/colors";
 
 const ApplicationsPage = () => {
   const navigate = useNavigate();
@@ -53,7 +55,7 @@ const ApplicationsPage = () => {
 
   return (
     <Layout>
-      <Box sx={{ bgcolor: "#0F172A", color: "#fff", py: 4, textAlign: "center", mb: 5 }}>
+      <Box sx={{ bgcolor: colors.darkBackground, color: colors.white, py: 4, textAlign: "center", mb: 5 }}>
         <Container>
           <Typography variant="h4" fontWeight="bold">Incoming Candidate Applications</Typography>
         </Container>
@@ -79,9 +81,10 @@ const ApplicationsPage = () => {
             <TableContainer>
               <Table>
                 <TableHead>
-                  <TableRow sx={{ bgcolor: "#f5f5f5" }}>
+                  <TableRow sx={{ bgcolor: colors.tableHeader }}>
                     <TableCell sx={{ fontWeight: "bold" }}>Job Position</TableCell>
                     <TableCell sx={{ fontWeight: "bold" }}>Candidate</TableCell>
+                    <TableCell sx={{ fontWeight: "bold" }}>Message</TableCell>
                     <TableCell sx={{ fontWeight: "bold" }}>Education</TableCell>
                     <TableCell sx={{ fontWeight: "bold" }}>Experience</TableCell>
                     <TableCell sx={{ fontWeight: "bold" }}>Gender/Shift</TableCell>
@@ -106,8 +109,11 @@ const ApplicationsPage = () => {
                           </Typography>
                         </Stack>
                       </TableCell>
+                      <TableCell sx={{ maxWidth: 280, whiteSpace: "pre-wrap" }}>
+                        {app.message}
+                      </TableCell>
                       <TableCell>{app.education}</TableCell>
-                      <TableCell>{app.experience} Yrs</TableCell>
+                      <TableCell>{app.experience || "Not specified"}</TableCell>
                       <TableCell>
                         <Stack direction="row" spacing={0.5}>
                           <Chip label={app.gender} size="small" variant="outlined" />
@@ -121,13 +127,13 @@ const ApplicationsPage = () => {
                             variant="contained"
                             size="small"
                             startIcon={<LaunchIcon />}
-                            href={`http://127.0.0.1:8000${app.resume}`}
+                            href={getMediaUrl(app.resume)}
                             target="_blank"
                             sx={{
                               textTransform: "none",
-                              bgcolor: "#2aba79",
+                              bgcolor: colors.primary,
                               "&:hover": {
-                                bgcolor: "#239a64",
+                                bgcolor: colors.primaryHover,
                               },
                             }}
                           >
@@ -135,7 +141,7 @@ const ApplicationsPage = () => {
                           </Button>
                         ) : (
                           <Typography variant="caption" color="error">
-                            No Upload
+                            Not provided
                           </Typography>
                         )}
                       </TableCell>
