@@ -19,6 +19,17 @@ Copy `.env.example` to `.env` as a starting point and replace the URL for your e
 
 Vite embeds `VITE_*` values in the browser bundle, so only use them for public configuration such as API URLs. Never put secrets, private keys, or credentials in these variables. Configure the same variable in your production build environment.
 
+## Deployment
+
+Deploy this repository as a Cloudflare Pages site with the repository root as
+the root directory, `npm run build` as the build command, and `dist` as the
+output directory. Set `VITE_API_BASE_URL` to the deployed Django API URL ending
+in `/api`. The production build fails if this variable is missing.
+
+For the coordinated free-tier setup, including the Django API, PostgreSQL,
+uploads, and exact environment variables, follow the
+[backend deployment guide](https://github.com/vasundharaaher/job-portal#free-tier-deployment).
+
 ## React Compiler
 
 The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
