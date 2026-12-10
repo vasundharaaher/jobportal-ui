@@ -13,6 +13,7 @@ export const MEDIA_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, "");
 export const AUTH_ENDPOINTS = Object.freeze({
   register: "/auth/register/",
   otpVerify: "/auth/otp-verify/",
+  firebaseVerifyEmail: "/auth/firebase/verify-email/",
   login: "/auth/login/",
   tokenRefresh: "/auth/token/refresh/",
 });
