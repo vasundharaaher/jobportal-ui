@@ -16,6 +16,7 @@ import {
 import {
     AccountCircleOutlined,
     LogoutOutlined,
+    BusinessCenterOutlined,
 } from "@mui/icons-material";
 import {
     clearAuthSession,
@@ -79,32 +80,40 @@ function Header() {
     return (
         <AppBar
             position="sticky"
-            elevation={1}
+            elevation={0}
             sx={{
                 backgroundColor: colors.white,
                 color: colors.black,
             }}
         >
-            <Toolbar>
-
-                <Typography
-                    variant="h5"
+            <Toolbar sx={{ minHeight: { xs: 64, md: 72 }, px: { xs: 2, md: 4 }, maxWidth: 1280, width: "100%", mx: "auto" }}>
+                <Box
+                    component={Link}
+                    to="/"
+                    aria-label="SkillScouter home"
                     sx={{
-                        flexGrow: 1,
-                        fontWeight: 700,
-                        color: colors.accent,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 1,
+                        mr: "auto",
+                        color: colors.darkSurface,
+                        textDecoration: "none",
+                        fontSize: { xs: "1.1rem", sm: "1.25rem" },
+                        fontWeight: 750,
+                        letterSpacing: "-0.04em",
                     }}
                 >
+                    <BusinessCenterOutlined sx={{ color: colors.primary }} />
                     SkillScouter
-                </Typography>
+                </Box>
 
                 <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0, sm: 0.5 } }}>
 
-                    <Button component={Link} to="/" color="inherit">
+                    <Button component={Link} to="/" color="inherit" sx={{ display: { xs: "none", sm: "inline-flex" } }}>
                         Home
                     </Button>
 
-                    <Button component={Link} to="/#about" color="inherit">
+                    <Button component={Link} to="/#about" color="inherit" sx={{ display: { xs: "none", md: "inline-flex" } }}>
                         About
                     </Button>
 {/* 
@@ -116,7 +125,7 @@ function Header() {
                         Jobs
                     </Button> */}
 
-                    <Button component={Link} to="/contactus" color="inherit">
+                    <Button component={Link} to="/contactus" color="inherit" sx={{ display: { xs: "none", md: "inline-flex" } }}>
                         Contact
                     </Button>
 
@@ -199,7 +208,7 @@ function Header() {
                             </Menu>
                         </>
                     ) : (
-                        <Button component={Link} to="/signin">
+                        <Button component={Link} to="/signin" variant="contained" size="small">
                             Login
                         </Button>
                     )}

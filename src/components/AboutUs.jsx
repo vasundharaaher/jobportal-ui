@@ -15,8 +15,9 @@ import colors from "../theme/colors";
 function AboutUs() {
   return (
 
-    <Container sx={{ py: 8, scrollMarginTop: "88px" }} id="about">
-      <Grid container spacing={6} sx={{ alignItems: "center" }}>
+    <Box component="section" sx={{ py: { xs: 7, md: 10 }, scrollMarginTop: "88px" }} id="about">
+    <Container maxWidth="lg">
+      <Grid container spacing={{ xs: 4, md: 7 }} sx={{ alignItems: "center" }}>
 
         {/* Left Side Images */}
         <Grid size={{ xs: 12, md: 6 }}>
@@ -28,7 +29,9 @@ function AboutUs() {
                 alt="About 1"
                 sx={{
                   width: "100%",
-                  borderRadius: 2,
+                  aspectRatio: "1 / 1",
+                  objectFit: "cover",
+                  borderRadius: 4,
                 }}
               />
             </Grid>
@@ -41,7 +44,9 @@ function AboutUs() {
                 sx={{
                   width: "85%",
                   mt: 6,
-                  borderRadius: 2,
+                  aspectRatio: "1 / 1",
+                  objectFit: "cover",
+                  borderRadius: 4,
                 }}
               />
             </Grid>
@@ -55,7 +60,9 @@ function AboutUs() {
                   width: "85%",
                   ml: "auto",
                   display: "block",
-                  borderRadius: 2,
+                  aspectRatio: "1 / 1",
+                  objectFit: "cover",
+                  borderRadius: 4,
                 }}
               />
             </Grid>
@@ -67,7 +74,9 @@ function AboutUs() {
                 alt="About 4"
                 sx={{
                   width: "100%",
-                  borderRadius: 2,
+                  aspectRatio: "1 / 1",
+                  objectFit: "cover",
+                  borderRadius: 4,
                 }}
               />
             </Grid>
@@ -76,9 +85,11 @@ function AboutUs() {
 
         {/* Right Side Content */}
         <Grid size={{ xs: 12, md: 6 }}>
+          <Typography variant="overline" display="block" color="primary" fontWeight={700} letterSpacing=".14em">
+            About SkillScouter
+          </Typography>
           <Typography
-            variant="h4"
-            fontWeight="bold"
+            variant="h3"
             gutterBottom
           >
             We Help You Find the Best Job and the Right Talent
@@ -87,7 +98,7 @@ function AboutUs() {
           <Typography
             variant="body1"
             color="text.secondary"
-            sx={{ mb: 4, lineHeight: 1.8 }}
+            sx={{ mb: 4, lineHeight: 1.85, maxWidth: 560 }}
           >
             SkillScouter connects talented professionals with top companies.
             Whether you're searching for your dream job or looking to hire the
@@ -102,7 +113,7 @@ function AboutUs() {
           ].map((item, index) => (
             <Box
               key={index}
-              sx={{ display: "flex", alignItems: "center", mb: 2 }}
+              sx={{ display: "flex", alignItems: "center", mb: 2, color: "text.primary" }}
             >
               <CheckCircleIcon
                 sx={{
@@ -118,6 +129,7 @@ function AboutUs() {
 
       </Grid>
     </Container>
+    </Box>
 
   );
 }
