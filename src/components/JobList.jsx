@@ -112,6 +112,7 @@ function JobList() {
         <JobCard
           key={job.id}
           job={job}
+          showDetailsLink
           titleVariant="h5"
           deadline={job.deadline}
           actions={

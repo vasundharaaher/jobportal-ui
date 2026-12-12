@@ -66,7 +66,7 @@ const candidateService = {
     ),
   applyToJob: async (jobId, payload) =>
     unwrapResponse(
-      await api.patch(`/jobs/${encodeURIComponent(jobId)}/apply/`, payload)
+      await api.post(`/jobs/${encodeURIComponent(jobId)}/apply/`, payload)
     ),
 };
 
