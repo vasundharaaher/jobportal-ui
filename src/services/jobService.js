@@ -41,8 +41,18 @@ const jobService = {
     return getJobResults(response.data);
   },
   getCategories: async () => getCategoryResults((await api.get(JOB_ENDPOINTS.categories)).data),
-  getJobDetail: (id) =>
-    api.get(`${JOB_ENDPOINTS.list}${encodeURIComponent(id)}/`),
+  getJobDetail: async (id) => {
+    const response = await api.get(
+      `${JOB_ENDPOINTS.list}${encodeURIComponent(id)}/`
+    );
+    const job = response.data?.job;
+
+    if (!job) {
+      throw new TypeError("Job detail API response must contain a job.");
+    }
+
+    return job;
+  },
 };
 
 export default jobService;

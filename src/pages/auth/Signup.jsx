@@ -1,7 +1,17 @@
 import { useState } from "react";
 // import "./Signup.css";
+import {
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+} from "firebase/auth";
 import authService from "../../services/authService";
 import { useNavigate } from "react-router-dom";
+import {
+  getEmailVerificationSettings,
+  getFirebaseAuth,
+  isFirebaseConfigured,
+} from "../../services/firebase";
 import {
   Box,
   Button,
@@ -97,17 +107,56 @@ function Signup() {
     setIsSubmitting(true);
 
     try {
-      const response = await authService.register(formData);
+      const firebaseAuth = getFirebaseAuth();
+      let credential;
+      try {
+        credential = await createUserWithEmailAndPassword(
+          firebaseAuth,
+          formData.email.trim(),
+          formData.password
+        );
+      } catch (firebaseError) {
+        if (firebaseError.code !== "auth/email-already-in-use") {
+          throw firebaseError;
+        }
 
-      if (response.data.success) {
-        navigate("/verify-otp", {
-          state: {
-            email: response.data.email,
-          },
-        });
+        credential = await signInWithEmailAndPassword(
+          firebaseAuth,
+          formData.email.trim(),
+          formData.password
+        );
       }
+
+      const firebaseUser = credential.user;
+      const firebaseIdToken = await firebaseUser.getIdToken();
+      await authService.register(
+        { ...formData, email: formData.email.trim() },
+        firebaseIdToken
+      );
+
+      if (!firebaseUser.emailVerified) {
+        await sendEmailVerification(
+          firebaseUser,
+          getEmailVerificationSettings()
+        );
+      }
+
+      navigate("/verify-email", {
+        state: { email: firebaseUser.email },
+      });
     } catch (error) {
-      setError(error.response?.data?.message || "Registration failed.");
+      const firebaseMessages = {
+        "auth/invalid-credential": "The email or password is incorrect.",
+        "auth/weak-password": "Choose a stronger password.",
+        "auth/invalid-email": "Enter a valid email address.",
+        "auth/too-many-requests": "Too many attempts. Please try again later.",
+      };
+      setError(
+        error.response?.data?.message ||
+          firebaseMessages[error.code] ||
+          error.message ||
+          "Registration failed."
+      );
       setIsSubmitting(false);
     }finally{
       setIsSubmitting(false);
@@ -154,6 +203,11 @@ function Signup() {
             {error && (
               <Alert severity="error" sx={{ mb: 2 }}>
                 {error}
+              </Alert>
+            )}
+            {!isFirebaseConfigured && (
+              <Alert severity="warning" sx={{ mb: 2 }}>
+                Firebase Authentication needs to be configured before signup.
               </Alert>
             )}
 

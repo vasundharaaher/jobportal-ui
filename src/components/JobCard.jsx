@@ -1,10 +1,12 @@
-import { Box, Card, CardContent, Grid, Stack, Typography } from "@mui/material";
+import { Avatar, Box, Card, CardContent, Grid, Stack, Typography } from "@mui/material";
+import { Link } from "react-router-dom";
 import {
   AccessTime,
   Business,
   LocationOn,
 } from "@mui/icons-material";
 import colors from "../theme/colors";
+import { getMediaUrl } from "../services/authSession";
 
 function JobCard({
   job,
@@ -12,6 +14,7 @@ function JobCard({
   status,
   deadline,
   titleVariant = "h6",
+  showDetailsLink = false,
 }) {
   const details = [
     { key: "location", icon: <LocationOn color="primary" fontSize="small" /> },
@@ -23,13 +26,14 @@ function JobCard({
   return (
     <Card
       sx={{
-        mb: 3,
-        borderRadius: 3,
-        transition: ".3s",
+        mb: 2,
+        transition: "transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease",
         minHeight: 136,
+        overflow: "visible",
         "&:hover": {
-          boxShadow: 8,
-          transform: "translateY(-4px)",
+          boxShadow: "0 16px 36px rgba(15, 23, 42, 0.1)",
+          borderColor: "#BFDBFE",
+          transform: "translateY(-3px)",
         },
       }}
     >
@@ -37,48 +41,53 @@ function JobCard({
         <Grid container spacing={{ xs: 2, md: 3 }} alignItems="center">
           <Grid size={{ xs: 12, md: 8 }}>
             <Stack direction="row" spacing={{ xs: 2, sm: 3 }} alignItems="center">
-              {job.logo ? (
-                <Box
-                  component="img"
-                  src={job.logo}
-                  alt={job.companyname || "Company logo"}
-                  sx={{
-                    width: 80,
-                    height: 80,
-                    flexShrink: 0,
-                    borderRadius: 2,
-                    objectFit: "cover",
-                    border: `1px solid ${colors.border}`,
-                  }}
-                />
-              ) : (
-                <Box
-                  aria-hidden="true"
-                  sx={{
-                    width: 80,
-                    height: 80,
-                    flexShrink: 0,
-                    display: "grid",
-                    placeItems: "center",
-                    borderRadius: 2,
-                    border: `1px solid ${colors.border}`,
-                    color: colors.primary,
-                    fontSize: 24,
-                    fontWeight: "bold",
-                  }}
-                >
-                  {(job.companyname || "J").charAt(0).toUpperCase()}
-                </Box>
-              )}
+              <Avatar
+                src={job.company_logo ? getMediaUrl(job.company_logo) : undefined}
+                alt={job.companyname ? `${job.companyname} logo` : "Company logo"}
+                sx={{
+                  width: { xs: 60, sm: 72 },
+                  height: { xs: 60, sm: 72 },
+                  flexShrink: 0,
+                  display: "grid",
+                  placeItems: "center",
+                  borderRadius: 3,
+                  border: `1px solid ${colors.border}`,
+                  color: colors.primary,
+                  bgcolor: colors.primaryTint,
+                  fontSize: 26,
+                  fontWeight: "bold",
+                }}
+              >
+                {(job.companyname || "J").charAt(0).toUpperCase()}
+              </Avatar>
 
               <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Typography
-                  variant={titleVariant}
-                  fontWeight="bold"
-                  sx={{ overflowWrap: "anywhere" }}
-                >
-                  {job.jobname || "Job"}
-                </Typography>
+                {showDetailsLink ? (
+                  <Typography
+                    component={Link}
+                    to={`/jobs/${job.id}`}
+                    variant={titleVariant}
+                    fontWeight="bold"
+                    sx={{
+                      display: "inline-block",
+                      color: "text.primary",
+                      textDecoration: "none",
+                      overflowWrap: "anywhere",
+                      mb: 0.5,
+                      "&:hover": { color: "primary.main", textDecoration: "underline" },
+                    }}
+                  >
+                    {job.jobname || "Job"}
+                  </Typography>
+                ) : (
+                  <Typography
+                    variant={titleVariant}
+                    fontWeight="bold"
+                    sx={{ overflowWrap: "anywhere", mb: 0.5 }}
+                  >
+                    {job.jobname || "Job"}
+                  </Typography>
+                )}
                 {details.length > 0 && (
                   <Box
                     sx={{
@@ -88,7 +97,7 @@ function JobCard({
                         sm: "repeat(2, max-content)",
                         lg: "repeat(4, max-content)",
                       },
-                      columnGap: { xs: 2, sm: 2.5 },
+                      columnGap: { xs: 1.25, sm: 2.5 },
                       rowGap: 1,
                       mt: 1.5,
                     }}

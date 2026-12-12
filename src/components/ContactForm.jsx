@@ -36,7 +36,7 @@ export default function ContactForm() {
     setLoading(true);
 
     try {
-      const response = await api.post("/contact-us/", formData);
+      const response = await api.post("/contact/", formData);
       if (response.data.success) {
         setMsg({ type: "success", text: response.data.message });
         // Reset form on success

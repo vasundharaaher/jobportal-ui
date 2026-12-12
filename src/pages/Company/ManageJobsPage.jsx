@@ -20,7 +20,6 @@ import { Work as WorkIcon, ArrowBack as ArrowBackIcon } from "@mui/icons-materia
 import companyService from "../../services/companyService";
 import Layout from "../../components/Layout";
 import { useNavigate } from "react-router-dom";
-import { getMediaUrl } from "../../services/authSession";
 import colors from "../../theme/colors";
 
 const ManageJobsPage = () => {
@@ -85,7 +84,6 @@ const ManageJobsPage = () => {
                     <TableRow key={job.id} hover>
                       <TableCell>
                         <Avatar
-                          src={getMediaUrl(job.logo)}
                           variant="rounded"
                           sx={{ width: 45, height: 45 }}
                         >

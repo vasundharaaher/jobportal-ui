@@ -2,10 +2,12 @@ import {
   Alert,
   Box,
   Button,
+  Chip,
   Container,
+  Tab,
+  Tabs,
   Typography,
-  Tabs, 
-  Tab, 
+  Stack,
 } from "@mui/material";
 import { Link } from "react-router-dom";
 import {
@@ -22,6 +24,7 @@ import useCandidateSavedJobs from "../hooks/useCandidateSavedJobs";
 
 function JobList() {
   const [jobs, setJobs] = useState([]);
+  const [selectedFilter, setSelectedFilter] = useState("featured");
   const user = getStoredUser();
   const canSaveJobs =
     Boolean(getStoredAccessToken()) &&
@@ -33,6 +36,14 @@ function JobList() {
     error: savedJobsError,
     toggleSavedJob,
   } = useCandidateSavedJobs(canSaveJobs);
+
+  const visibleJobs =
+    selectedFilter === "featured"
+      ? jobs
+      : jobs.filter(
+          (job) =>
+            job.job_type?.trim().toLowerCase() === selectedFilter
+        );
 
   useEffect(() => {
   const fetchJobs = async () => {
@@ -48,48 +59,60 @@ function JobList() {
   }, []);
 
   return (
-    <Container maxWidth="lg" sx={{ py: 8 }}>
+    <Box component="section" sx={{ py: { xs: 7, md: 9 }, bgcolor: colors.page }}>
+    <Container maxWidth="lg">
       {savedJobsError && (
         <Alert severity="error" sx={{ mb: 3 }}>
           {savedJobsError}
         </Alert>
       )}
-      <Typography
-        variant="h3"
-        align="center"
-        fontWeight="bold"
-        gutterBottom
+      <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "flex-start", sm: "flex-end" }} justifyContent="space-between" spacing={2} sx={{ mb: 4 }}>
+        <Box>
+          <Typography variant="overline" display="block" color="primary" fontWeight={700} letterSpacing=".14em">
+            Make your next move
+          </Typography>
+          <Typography variant="h3">Featured opportunities</Typography>
+          <Typography color="text.secondary" sx={{ mt: 1 }}>
+            Find a role where you can do your best work.
+          </Typography>
+        </Box>
+        {visibleJobs.length > 0 && <Chip label={`${visibleJobs.length} open ${visibleJobs.length === 1 ? "role" : "roles"}`} color="primary" variant="outlined" />}
+      </Stack>
+      <Tabs
+        value={selectedFilter}
+        onChange={(_, value) => setSelectedFilter(value)}
+        variant="scrollable"
+        scrollButtons="auto"
+        allowScrollButtonsMobile
+        aria-label="Filter jobs by employment type"
+        sx={{
+          mb: 3,
+          borderBottom: `1px solid ${colors.border}`,
+          "& .MuiTab-root": { minHeight: 48, textTransform: "none", fontWeight: 650 },
+        }}
       >
-        Job Listing
-      </Typography>
-
-     <Tabs
-        value={0}
-        centered
-        textColor="primary"
-        indicatorColor="primary"
-        sx={{ mb: 5 }}
-      >
-        <Tab label="Featured Jobs" />
-        <Tab label="Full Time" />
-        <Tab label="Part Time" />
+        <Tab value="featured" label="Featured Jobs" />
+        <Tab value="full time" label="Full Time" />
+        <Tab value="part time" label="Part Time" />
       </Tabs>
- {jobs.length === 0 ? (
+ {visibleJobs.length === 0 ? (
         <Typography
-          variant="h5"
-          fontWeight="bold"
+          variant="h6"
           align="center"
           color={colors.darkSurface}
           mt={5}
         >
-          No jobs found
+          {jobs.length === 0
+            ? "No jobs found"
+            : `No ${selectedFilter} jobs found`}
         </Typography>
       ) : 
       
-      jobs.map((job) => (
+      visibleJobs.map((job) => (
         <JobCard
           key={job.id}
           job={job}
+          showDetailsLink
           titleVariant="h5"
           deadline={job.deadline}
           actions={
@@ -136,7 +159,7 @@ function JobList() {
         />
       ))}
 
-      <Box sx={{textAlign:"center", mt:5}}>
+      <Box sx={{ textAlign: "center", mt: 4 }}>
         <Button
           component={Link}
           to="/joblist"
@@ -154,6 +177,7 @@ function JobList() {
         </Button>
       </Box>
     </Container>
+    </Box>
   );
 }
 

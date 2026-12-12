@@ -24,9 +24,14 @@ Vite embeds `VITE_*` values in the browser bundle, so only use them for public c
 Deploy this repository as a Cloudflare Pages site with the repository root as
 the root directory, `npm run build` as the build command, and `dist` as the
 output directory. Set `VITE_API_BASE_URL` to the deployed Django API URL ending
-in `/api`. The production build fails if this variable is missing.
+in `/api`, plus `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`,
+`VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID` from your Firebase Web
+app configuration. Add the Pages hostname to Firebase Authentication's
+authorized domains. These `VITE_FIREBASE_*` values are public app configuration;
+never expose the Firebase Admin service-account key in this frontend. Signup
+email verification uses Firebase's link flow, not a numeric OTP.
 
-For the coordinated free-tier setup, including the Django API, PostgreSQL,
+For the coordinated free-tier setup, including the Django API, MySQL-compatible TiDB,
 uploads, and exact environment variables, follow the
 [backend deployment guide](https://github.com/vasundharaaher/job-portal#free-tier-deployment).
 

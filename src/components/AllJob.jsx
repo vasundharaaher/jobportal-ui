@@ -107,6 +107,7 @@ function AllJob({ audience = "public" }) {
           <JobCard
             key={job.id}
             job={job}
+            showDetailsLink
             deadline={job.deadline || "01 Jan 2045"}
             actions={
               <>

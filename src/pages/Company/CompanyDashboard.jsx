@@ -22,7 +22,6 @@ import {
 import companyService from "../../services/companyService";
 import Layout from "../../components/Layout";
 import { useNavigate } from "react-router-dom";
-import { getMediaUrl } from "../../services/authSession";
 import colors from "../../theme/colors";
 
 const CompanyDashboard = () => {
@@ -285,7 +284,6 @@ const CompanyDashboard = () => {
                     >
                       <Box display="flex" alignItems="center" gap={2}>
                         <Avatar
-                          src={getMediaUrl(job.logo)}
                           variant="rounded"
                           sx={{ width: 40, height: 40 }}
                         />

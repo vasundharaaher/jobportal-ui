@@ -97,16 +97,16 @@ function CategorySection() {
   }, []);
 
   return (
-    <Container sx={{ py: 8 }}>
-      <Typography
-        variant="h4"
-        sx={{
-          mb: 5,
-          textAlign: "center",
-          fontWeight: "bold",
-        }}
-      >
-        Explore By Category
+    <Box component="section" sx={{ py: { xs: 7, md: 9 }, bgcolor: colors.white }}>
+    <Container maxWidth="lg">
+      <Typography variant="overline" display="block" textAlign="center" color="primary" fontWeight={700} letterSpacing=".14em">
+        Find your fit
+      </Typography>
+      <Typography variant="h3" sx={{ mb: 1, textAlign: "center" }}>
+        Explore by category
+      </Typography>
+      <Typography color="text.secondary" textAlign="center" sx={{ mb: 5 }}>
+        Discover roles that match your skills and ambitions.
       </Typography>
 
       {loading ? (
@@ -118,30 +118,40 @@ function CategorySection() {
       ) : (
         <Grid container spacing={3}>
           {categories.map((category) => (
-            <Grid item xs={12} sm={6} md={3} key={category.key}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={category.key}>
               <Card
                 elevation={3}
                 sx={{
                   height: "100%",
+                  minHeight: 224,
+                  display: "flex",
                   textAlign: "center",
-                  p: 3,
-                  borderRadius: 3,
-                  transition: "0.3s",
-                  cursor: "pointer",
+                  p: { xs: 2, md: 2.5 },
+                  transition: "transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease",
                   "&:hover": {
-                    transform: "translateY(-8px)",
-                    boxShadow: 8,
+                    transform: "translateY(-4px)",
+                    boxShadow: "0 16px 32px rgba(15, 23, 42, .09)",
+                    borderColor: "#BFDBFE",
                   },
                 }}
               >
-                <CardContent>
-                  <Box mb={2}>{category.icon}</Box>
+                <CardContent
+                  sx={{
+                    flex: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Box sx={{ width: 72, height: 72, mx: "auto", mb: 2, display: "grid", placeItems: "center", borderRadius: 3, bgcolor: colors.primaryTint }}>
+                    {category.icon}
+                  </Box>
 
                   <Typography variant="h6" fontWeight={600}>
                     {category.title}
                   </Typography>
 
-                  <Typography color="text.secondary" mt={1}>
+                  <Typography color="text.secondary" mt={1} variant="body2">
                     {category.jobs} Jobs
                   </Typography>
                 </CardContent>
@@ -151,6 +161,7 @@ function CategorySection() {
         </Grid>
       )}
     </Container>
+    </Box>
   );
 }
 
