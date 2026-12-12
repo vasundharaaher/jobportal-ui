@@ -1,4 +1,4 @@
-import { Box, Card, CardContent, Grid, Stack, Typography } from "@mui/material";
+import { Avatar, Box, Card, CardContent, Grid, Stack, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import {
   AccessTime,
@@ -6,6 +6,7 @@ import {
   LocationOn,
 } from "@mui/icons-material";
 import colors from "../theme/colors";
+import { getMediaUrl } from "../services/authSession";
 
 function JobCard({
   job,
@@ -40,8 +41,9 @@ function JobCard({
         <Grid container spacing={{ xs: 2, md: 3 }} alignItems="center">
           <Grid size={{ xs: 12, md: 8 }}>
             <Stack direction="row" spacing={{ xs: 2, sm: 3 }} alignItems="center">
-              <Box
-                aria-hidden="true"
+              <Avatar
+                src={job.company_logo ? getMediaUrl(job.company_logo) : undefined}
+                alt={job.companyname ? `${job.companyname} logo` : "Company logo"}
                 sx={{
                   width: { xs: 60, sm: 72 },
                   height: { xs: 60, sm: 72 },
@@ -57,7 +59,7 @@ function JobCard({
                 }}
               >
                 {(job.companyname || "J").charAt(0).toUpperCase()}
-              </Box>
+              </Avatar>
 
               <Box sx={{ minWidth: 0, flex: 1 }}>
                 {showDetailsLink ? (
